@@ -18,6 +18,11 @@ final class AperturacionM2Service
     {
         $productoTexto = $this->get($apeCampos, 4);
         $tipoFondo     = $this->get($apeCampos, 5);
+
+        if ($tipoFondo !== null && strtoupper(trim($tipoFondo)) === 'M') {
+            $tipoFondo = 'CIC';
+        }
+
         $montoRaw      = $this->get($apeCampos, 6);
         $porcRaw       = $this->get($apeCampos, 7);
         $spIdRaw       = $this->get($apeCampos, 8);
