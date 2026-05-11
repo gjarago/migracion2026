@@ -20,6 +20,9 @@ final class CobranzaRitM2Service
         }
 
         $rit        = $this->get($campos, 2);
+        if ($rit !== null) {
+            $rit = preg_replace('/^([A-Z]+)-0+(\d+-\d{4})$/i', '$1-$2', $rit);
+        }
         $tribunal   = $this->get($campos, 3);
         $fechaRaw   = $this->get($campos, 4);
         $tribunalSp = $this->get($campos, 5);
