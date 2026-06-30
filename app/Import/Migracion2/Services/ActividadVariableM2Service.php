@@ -3,6 +3,7 @@
 namespace App\Import\Migracion2\Services;
 
 use App\Import\Migracion2\Repositories\VariableM2Repository;
+use Illuminate\Support\Facades\Log;
 
 final class ActividadVariableM2Service
 {
@@ -12,7 +13,19 @@ final class ActividadVariableM2Service
 
     public function insertVariables(string $actividadUuid, int $usuarioRut, array $vars): void
     {
+
+        Log::info('ENTRÓ A insertVariables', [
+            'actividad_uuid' => $actividadUuid,
+            'usuario_id' => $usuarioRut,
+            'vars' => $vars,
+        ]);
+        
         if (empty($vars)) {
+            Log::warning('No se insertan variables: array vacío', [
+                'actividad_uuid' => $actividadUuid,
+                'usuario_id' => $usuarioRut,
+            ]);
+
             return;
         }
 
@@ -21,8 +34,22 @@ final class ActividadVariableM2Service
         try {
             $json = json_encode($varsUtf8, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            return; // o si prefieres: $json = '{}';
+            Log::error('Error al convertir variables a JSON', [
+                'actividad_uuid' => $actividadUuid,
+                'usuario_id' => $usuarioRut,
+                'error' => $e->getMessage(),
+                'vars' => $vars,
+                'vars_utf8' => $varsUtf8,
+            ]);
+
+            throw $e;
         }
+
+        Log::info('Insertando variables actividad', [
+            'actividad_uuid' => $actividadUuid,
+            'usuario_id' => $usuarioRut,
+            'variables' => $json,
+        ]);
 
         $this->repo->insert([
             'variables' => $json,

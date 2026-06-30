@@ -149,9 +149,17 @@ final class ActividadM2Service
         $fechaVar    = $this->toDate($this->get($varCampos, 2));
         $codigoVar   = $this->toInt($this->get($varCampos, 3));
 
+        $tipoPendiente = strtoupper(trim((string)($pend['tipo'] ?? '')));
 
+        if ($codigoVar !== null) {
+            if ($tipoPendiente === 'J') {
+                $codigoVar += 1000;
+            }
 
-
+            if ($tipoPendiente === 'P') {
+                $codigoVar += 2000;
+            }
+        }
         $fechaMatch = $pend['fecha_var'] ?? $pend['fecha'] ?? null;
 
         if (
