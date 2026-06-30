@@ -101,7 +101,7 @@ final class CobranzaGastosM2Service
 
     private function mapEstadoId(?string $raw): ?int
     {
-        if ($raw === null) {
+        if ($raw === null || trim($raw) === '') {
             return null;
         }
 
