@@ -3,6 +3,7 @@
 namespace App\Import\Migracion2\Services;
 
 use App\Import\Migracion2\Repositories\CobranzaGastosM2Repository;
+use Illuminate\Support\Str;
 
 final class CobranzaGastosM2Service
 {
@@ -27,13 +28,13 @@ final class CobranzaGastosM2Service
         $montoRaw       = $this->get($campos, 4);
         $fechaGastoRaw  = $this->get($campos, 5);
         $fechaDigRaw    = $this->get($campos, 6);
-        $estadoRaw = $this->get($campos, 9);
+        // $estadoRaw = $this->get($campos, 9);
 
         $receptorRut = $this->toInt($receptorRutRaw);
         $montoGasto  = $this->toInt($montoRaw);
         $fechaGasto  = $this->toDate($fechaGastoRaw);
         $fechaDig    = $this->toDate($fechaDigRaw);
-        $estadoId = $this->mapEstadoId($estadoRaw);
+        // $estadoId = $this->mapEstadoId($estadoRaw);
 
         $data = [
             'cobranza_id'   => $cobranzaId,
@@ -42,7 +43,8 @@ final class CobranzaGastosM2Service
             'monto_gasto'   => $montoGasto,
             'fecha_gasto'   => $fechaGasto,
             'fecha_dig_gasto' => $fechaDig,
-            'estado_id'       => $estadoId,
+            // 'estado_id'       => $estadoId,
+            'id' => (string) Str::uuid(),
         ];
 
         $this->repo->insert($data);
@@ -99,18 +101,18 @@ final class CobranzaGastosM2Service
         return $v === '' ? null : $v;
     }
 
-    private function mapEstadoId(?string $raw): ?int
-    {
-        if ($raw === null || trim($raw) === '') {
-            return null;
-        }
+    // private function mapEstadoId(?string $raw): ?int
+    // {
+    //     if ($raw === null || trim($raw) === '') {
+    //         return null;
+    //     }
 
-        return match ((int) trim($raw)) {
-            0 => 100,
-            1 => 200,
-            2 => 300,
-            5 => 600,
-            default => null,
-        };
-    }
+    //     return match ((int) trim($raw)) {
+    //         0 => 100,
+    //         1 => 200,
+    //         2 => 300,
+    //         5 => 600,
+    //         default => null,
+    //     };
+    // }
 }

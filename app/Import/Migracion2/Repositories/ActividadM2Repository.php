@@ -18,6 +18,7 @@ final class ActividadM2Repository
             'estado_id'   => $row['estado_id'],
             'descripcion' => $row['descripcion'],
             'uuid'        => $row['uuid'],
+            'n_uuid'      => $row['n_uuid'],
             'created_at'  => $row['created_at'],
             'updated_at'  => $row['updated_at'],
             'deleted_at'  => $row['deleted_at'],

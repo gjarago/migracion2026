@@ -26,6 +26,7 @@ use App\Import\Migracion2\Repositories\VariableM2Repository;
 use App\Import\Migracion2\Repositories\CobranzaComentariosM2Repository;
 use App\Import\Migracion2\Repositories\CobranzaGastosM2Repository;
 use App\Import\Migracion2\Repositories\CobranzaRitM2Repository;
+use App\Import\Migracion2\Repositories\CobranzaCausaHistoriaM2Repository;
 
 use App\Import\Migracion2\Services\ImportContext;
 use App\Import\Migracion2\Services\RegistroParser;
@@ -45,6 +46,7 @@ use App\Import\Migracion2\Services\ActividadVariableM2Service;
 use App\Import\Migracion2\Services\CobranzaComentariosM2Service;
 use App\Import\Migracion2\Services\CobranzaGastosM2Service;
 use App\Import\Migracion2\Services\CobranzaRitM2Service;
+use App\Import\Migracion2\Services\CobranzaCausaHistoriaM2Service;
 
 use App\Import\Migracion2\Strategies\CobStrategy;
 use App\Import\Migracion2\Strategies\RrllStrategy;
@@ -190,8 +192,17 @@ final class ImportFtpCobranzas extends Command
         $gastosRepo = new CobranzaGastosM2Repository();
         $gastosSvc  = new CobranzaGastosM2Service($gastosRepo);
 
+        // $ritRepo = new CobranzaRitM2Repository();
+        // $ritSvc  = new CobranzaRitM2Service($ritRepo);
+
+        $causaHistoriaRepo = new CobranzaCausaHistoriaM2Repository();
+        $causaHistoriaSvc  = new CobranzaCausaHistoriaM2Service($causaHistoriaRepo);
+
         $ritRepo = new CobranzaRitM2Repository();
-        $ritSvc  = new CobranzaRitM2Service($ritRepo);
+        $ritSvc  = new CobranzaRitM2Service(
+            $ritRepo,
+            $causaHistoriaSvc
+        );
 
         $usuarioSicobRepo = new UsuarioSicobRepository();
 

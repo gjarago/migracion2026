@@ -22,13 +22,30 @@ final class CobranzaDireccionM2Service
             return;
         }
 
+        $comunaSicobId = $this->toInt($this->get($dirCampos, 3));
+        $ciudadSicobId = $this->toInt($this->get($dirCampos, 5));
+
+        $comunaId = $comunaSicobId !== null
+            ? $this->repo->getComunaIdBySicobId($comunaSicobId)
+            : null;
+
+        $ciudadId = $ciudadSicobId !== null
+            ? $this->repo->getComunaIdBySicobId($ciudadSicobId)
+            : null;
+
         $row = [
             'cobranza_id' => $cobranzaId,
             'direccion' => $this->normTexto($this->get($dirCampos, 2)),
-            'comuna_codigo' => $this->get($dirCampos, 3),
-            'comuna_nombre' => $this->normTexto($this->get($dirCampos, 4)),
-            'ciudad_codigo' => $this->get($dirCampos, 5),
-            'ciudad_nombre' => $this->normTexto($this->get($dirCampos, 6)),
+            'comuna_codigo' => $comunaId,
+            'comuna_nombre' => mb_strtoupper(
+                $this->normTexto($this->get($dirCampos, 4)) ?? '',
+                'UTF-8'
+            ),
+            'ciudad_codigo' => $ciudadId,
+            'ciudad_nombre' => mb_strtoupper(
+                $this->normTexto($this->get($dirCampos, 6)) ?? '',
+                'UTF-8'
+            ),
         ];
 
         $this->repo->insert($row);

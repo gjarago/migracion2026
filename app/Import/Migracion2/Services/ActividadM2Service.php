@@ -217,6 +217,7 @@ final class ActividadM2Service
             'estado_id'   => $pend['estado_id'],
             'descripcion' => $pend['descripcion'],
             'uuid'        => $pend['uuid'],
+            'n_uuid'      => $pend['uuid'],
             'created_at'  => $ts,
             'updated_at'  => $ts,
             'deleted_at'  => null,

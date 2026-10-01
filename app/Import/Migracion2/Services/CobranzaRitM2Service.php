@@ -7,7 +7,8 @@ use App\Import\Migracion2\Repositories\CobranzaRitM2Repository;
 final class CobranzaRitM2Service
 {
     public function __construct(
-        private readonly CobranzaRitM2Repository $repo
+        private readonly CobranzaRitM2Repository $repo,
+        private readonly CobranzaCausaHistoriaM2Service $causaHistoriaSvc
     ) {}
 
     public function insertarDesdeRit(array $campos, ImportContext $ctx): void
@@ -23,15 +24,20 @@ final class CobranzaRitM2Service
         if ($rit !== null) {
             $rit = preg_replace('/^([A-Z]+)-0+(\d+-\d{4})$/i', '$1-$2', $rit);
         }
-        $tribunal   = $this->get($campos, 3);
+        $tribunal   = $this->get($campos, 5);
         $fechaRaw   = $this->get($campos, 4);
         $tribunalSp = $this->get($campos, 5);
-        $estado     = $this->get($campos, 6);
+        $estado = $this->get($campos, 6);
+        $estado = $estado !== null ? mb_strtoupper($estado, 'UTF-8') : null;
 
         // En tu modelo (opción B), cobranza_id es la ficha
         $cobranzaId = (int) $cobranza;
 
         $fecha = $this->toDate($fechaRaw);
+
+        $causaId = $tribunalSp !== null && $rit !== null
+            ? $tribunalSp . str_replace('-', '', $rit)
+            : null;
 
         $data = [
             'cobranza_id' => $cobranzaId,
@@ -40,9 +46,17 @@ final class CobranzaRitM2Service
             'fecha'       => $fecha,
             'tribunal_sp' => $tribunalSp,
             'estado'      => $estado,
+            'causa_id'    => $causaId,
         ];
 
         $this->repo->insert($data);
+
+        $this->causaHistoriaSvc->insertar(
+            $cobranzaId,
+            $rit,
+            $tribunalSp,
+            $fecha
+        );
     }
 
     private function toDate(?string $raw): ?string
